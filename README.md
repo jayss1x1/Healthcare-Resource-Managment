@@ -1,74 +1,155 @@
-# Healthcare Resource Planning System
+# CarePlan — Healthcare Resource Intelligence
 
-A Streamlit-based **machine-learning and predictive analytics** prototype for exploring hospital resource trends and estimating future demand for beds, nurses, medicine usage, and medical equipment.
+A machine-learning and predictive analytics prototype built with Python and Streamlit to analyze hospital resource trends, forecast future demand, and support resource-capacity planning.
 
-## What it includes
+The application combines historical analysis, forecasting model evaluation, and multi-resource planning in an interactive dashboard.
 
-- Interactive operational overview with department capacity and forecast watchlist.
-- Historical trend and utilization analysis in one consolidated workspace.
-- Chronological walk-forward comparison of Ridge Regression, Random Forest, and a seasonal-naive baseline.
-- Selectable Ridge / Random Forest forecasting, with an automatic option that selects the ML model with the lowest mean department MAE.
-- Bed and four-resource demand estimates, configurable planning assumptions, CSV upload, and downloads.
-- Interactive Plotly charts and a filtered dataset explorer.
+## Features
 
-## Machine-learning approach
+- **Operational Overview:** Monitor available beds, occupied beds, occupancy rates, and potential capacity risks.
+- **Historical Analysis:** Explore patient admissions, bed occupancy, medicine usage, and equipment utilization.
+- **Machine Learning Forecasting:** Compare Ridge Regression and Random Forest against a Seasonal Naive baseline.
+- **Automatic Model Selection:** Select the ML model with the lowest average department MAE.
+- **Bed Demand Forecasting:** Generate forecasts for 7, 14, and 30 days.
+- **Resource Planning:** Estimate demand for beds, nurses, medicines, and medical equipment.
+- **Interactive Visualizations:** Explore trends and forecasts through Plotly charts.
+- **Dataset Explorer:** Upload CSV data, filter records, and download forecasts and filtered datasets.
 
-The bed-demand models use time index, weekday sine/cosine, previous-day occupancy, previous-week occupancy, and a trailing seven-day mean. Evaluation uses the latest 30 observations in chronological order; models are refitted as the test window advances and each prediction uses only earlier actual observations. Models are compared with MAE and RMSE. The seasonal-naive reference predicts occupancy from seven days earlier and is a baseline, not an ML model.
+## Technology Stack
 
-The automatic model choice compares the average department MAE of Ridge Regression and Random Forest. The seasonal-naive score is shown for context and is not eligible for automatic selection.
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn |
+| Models | Ridge Regression, Random Forest |
+| Dashboard | Streamlit |
+| Visualization | Plotly |
+| Data Storage | CSV |
 
-## Run locally
+## Machine Learning Methodology
 
-Python 3.10 or newer is recommended.
+The project uses historical daily occupied-bed records to estimate future demand.
+
+**Input features**
+- Time index
+- Weekday sine and cosine features
+- Previous-day occupancy (`lag_1`)
+- Previous-week occupancy (`lag_7`)
+- Trailing seven-day average
+
+**Models evaluated**
+1. Ridge Regression
+2. Random Forest
+3. Seasonal Naive baseline
+
+The models are evaluated using chronological walk-forward testing on the latest 30 observations. Performance is measured using:
+
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+
+The automatic selection option chooses between the two machine-learning models based on average department MAE. Seasonal Naive is retained as a reference baseline.
+
+## Resource Forecasting
+
+The application estimates demand across four resource categories:
+
+| Resource | Forecasting approach |
+|---|---|
+| Hospital beds | Predicted occupied beds and target occupancy |
+| Nurses | Predicted occupancy and configurable beds-per-nurse ratio |
+| Medicines | Historical medicine consumption forecasting |
+| Medical equipment | Historical equipment-use forecasting and target utilization |
+
+The resource recommendations use configurable assumptions and are intended for demonstration purposes.
+
+## Dataset
+
+The included sample dataset contains:
+
+- 2,920 daily department records
+- Four departments: General Medicine, Orthopedics, Pediatrics, and Surgery
+- Historical period: October 2024 – October 2026
+- 11 columns covering admissions, beds, staffing, medicine usage, and equipment usage
+
+**Note:** The included dataset is synthetically generated and does not contain real patient or hospital records.
+
+## Project Structure
+
+```text
+Healthcare_Resource_Planning/
+├── app.py
+├── generate_data.py
+├── requirements.txt
+├── README.md
+├── data/
+│   └── healthcare_resources.csv
+└── src/
+    ├── __init__.py
+    ├── analysis.py
+    ├── data_loader.py
+    ├── forecasting.py
+    └── resource_forecasting.py
+```
+
+## Installation and Execution
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/jayss1x1/Healthcare-Resource-Managment.git
+cd Healthcare-Resource-Managment
+```
+
+**2. Create a virtual environment**
 
 ```bash
 python -m venv .venv
 ```
 
-Windows PowerShell:
+**3. Activate it (Windows PowerShell)**
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-streamlit run app.py
 ```
 
-macOS / Linux:
+**4. Install dependencies**
 
 ```bash
-source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+**5. Run the application**
+
+```bash
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit, usually `http://localhost:8501`.
-
-## Dataset format
-
-Use one row per date and department. Download the CSV template from the app and keep its column names unchanged. The included sample dataset is synthetic. Uploaded records are validated for required columns, dates, and numeric values.
-
-## Important limitations
-
-- Included data is synthetic and results do not establish real-world hospital forecasting accuracy.
-- The nurse, medicine-buffer, and equipment recommendations are illustrative arithmetic assumptions, not validated staffing or inventory policies.
-- Patient acuity, shifts, medicine expiry, procurement lead time, equipment categories, and other real operational constraints are not modelled.
-- This is an educational decision-support prototype, not a clinical system. Do not use its outputs to make patient-care or real hospital allocation decisions.
-
-## Project structure
+Open the local URL displayed in your terminal, usually:
 
 ```text
-Healthcare_Resource_Planning/
-├── app.py
-├── data/
-│   └── healthcare_resources.csv
-├── src/
-│   ├── analysis.py
-│   ├── data_loader.py
-│   ├── forecasting.py
-│   └── resource_forecasting.py
-├── requirements.txt
-└── README.md
+http://localhost:8501
 ```
 
-### Performance note
-Model evaluation uses chronological walk-forward testing: each model is fitted on the training period once, then evaluated sequentially while lag features are updated with previously observed values. Streamlit caches the evaluation result for the same dataset and department selection, avoiding repeated model training when dashboard controls change.
+## Important Limitations
+
+- The included dataset is synthetic; model performance does not establish real-world forecasting accuracy.
+- Nurse recommendations use an illustrative beds-per-nurse assumption.
+- Medicine and equipment planning do not account for all real procurement, expiry, maintenance, or operational constraints.
+- The project is an educational decision-support prototype, not a clinically validated hospital management system.
+- Its outputs should not be used for real patient-care or hospital allocation decisions.
+
+## Future Improvements
+
+- Evaluate models on real, anonymized operational datasets.
+- Add more forecasting algorithms and department-level comparisons.
+- Incorporate procurement lead times and medicine expiry.
+- Improve staffing recommendations using shift-level information.
+- Add model explainability and more detailed evaluation reports.
+
+---
+
+**Project:** CarePlan — Healthcare Resource Intelligence  
+**Category:** Machine Learning / Predictive Analytics  
+**Developer:** Jayakrishnan S  
+**GitHub:** https://github.com/jayss1x1/Healthcare-Resource-Managment
